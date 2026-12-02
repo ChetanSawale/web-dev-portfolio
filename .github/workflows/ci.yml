@@ -1,0 +1,23 @@
+name : Portfolio ci
+
+on:
+    push:
+        branches : 
+            - main
+    pull_request:
+        branches :
+            - main
+
+jobs:
+    validate:
+        runs-on : ubuntu-latest
+
+        steps:
+            - name : Checkout code
+              uses : actions/checkout@v4 
+
+            - name : test the code
+              run : bash tests/validate-project.sh
+
+            - name : test build
+              run : docker build -t web-portfolio:${{ github.sha }} .
