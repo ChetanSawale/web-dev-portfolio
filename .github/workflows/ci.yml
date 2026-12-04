@@ -26,4 +26,8 @@ jobs:
                 password: ${{ secrets.DOCKERHUB_TOKEN }}
 
             - name : test build
-              run : docker build -t web-portfolio:${{ github.sha }} .
+              run : docker build -t chetansawale/web-portfolio:${{ github.sha }} .
+
+            - name : push to docker hub
+              run : docker push chetansawale/web-portfolio:${{ github.sha }}
+              
