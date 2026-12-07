@@ -33,18 +33,24 @@ jobs:
              
             
     deploy-test:
-        runs-on : ubuntu-latest
+      needs: validate
+      runs-on: ubuntu-latest
 
-        steps:
-            - name : test ssh connection
-              run : |
+      steps:
+        - name: Deploy portfolio to EC2
+          run: |
+            mkdir -p ~/.ssh
+            echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2.pem
+            chmod 600 ~/.ssh/ec2.pem
 
-                mkdir -p ~/.ssh
-                echo "${{secrets.EC2_SSH_KEY}}" > ~/.ssh/ec2.pem
-                chmod 600 ~/.ssh/ec2.pem
-
-                ssh -o StrictHostKeyChecking=no \
-                -i ~/.ssh/ec2.pem \
-                ${{secrets.EC2_USER}}@${{secrets.EC2_HOST}} \
-                "echo 'SSH connection successful!'"
-                
+            ssh -o StrictHostKeyChecking=no \
+              -i ~/.ssh/ec2.pem \
+              ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+              "docker pull chetansawale/web-portfolio:${{ github.sha }} &&
+              (docker stop portfolio || true) &&
+              (docker rm portfolio || true) &&
+              docker run -d \
+                --name portfolio \
+                --restart unless-stopped \
+                -p 80:80 \
+                chetansawale/web-portfolio:${{ github.sha }}"
