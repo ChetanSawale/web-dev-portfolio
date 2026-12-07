@@ -38,13 +38,13 @@ jobs:
         steps:
             - name : test ssh connection
               run : |
-              
+
                 mkdir -p ~/.ssh
                 echo "${{secrets.EC2_SSH_KEY}}" > ~/.ssh/ec2.pem
                 chmod 600 ~/.ssh/ec2.pem
 
                 ssh -o StrictHostKeyChecking=no \
                 -i ~/.ssh/ec2.pem \
-                ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+                ${{secrets.EC2_USER}}@${{secrets.EC2_HOST}} \
                 "echo 'SSH connection successful!'"
                 
